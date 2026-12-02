@@ -16,9 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Apply Setlist Concert Mode
+        run: python3 scripts/apply_setlist.py
+
       - name: Get JUCE
         run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
-
       - name: Configure Universal App
         run: |
           cmake -S . -B build -G Xcode \
@@ -28,7 +30,6 @@ jobs:
 
       - name: Build
         run: cmake --build build --config Release --parallel 4
-
       - name: Package app bundle
         shell: bash
         run: |
@@ -51,7 +52,6 @@ jobs:
           codesign --force --deep --sign - "$app"
           mkdir -p package
           ditto -c -k --sequesterRsrc --keepParent "$app" package/SkizoDroidLive-macOS-Universal.zip
-
       - uses: actions/upload-artifact@v4
         with:
           name: SkizoDroidLive-macOS-Universal
